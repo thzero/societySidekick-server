@@ -10,12 +10,13 @@ class ScenarioGameSystemValidationService extends BaseGameSystemValidationServic
 	// _scenarioParticipant = Joi.string().trim().valid(...Object.values(SharedConstants.ScenarioParticipants));
 	// _scenarioStatus = Joi.string().trim().valid(...Object.values(SharedConstants.ScenarioStatus));
 
+	// See _inventoryItem in service/validation/joi/index.js for why this is not [A]+([B]*)*.
 	_scenarioExtendedName = Joi.string()
 		.trim()
 		//.alphanum()
-		.regex(/^[a-zA-Z0-9]+(['"._\-a-zA-Z0-9 :;,?!@#$%^&\*\(\)]*)*$/)
-		.min(3)
-		.max(75);
+		.max(75)
+		.regex(/^[a-zA-Z0-9]['"._\-a-zA-Z0-9 :;,?!@#$%^&*()]*$/)
+		.min(3);
 
 	_scenarioCreateSchema = Joi.object({
 		gameSystemId: this._id.required(),

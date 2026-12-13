@@ -320,7 +320,7 @@ class CharactersRoute extends BaseRoute {
 			},
 			// eslint-disable-next-line
 			async (request, reply) => {
-				const response = (await router[Constants.InjectorKeys.SERVICE_CHARACTERS].updateDetails(request.correlationId, request.user, request.params.characterId, request.params.gearSetId)).check(request);
+				const response = (await router[Constants.InjectorKeys.SERVICE_CHARACTERS].loadInventory(request.correlationId, request.user, request.params.characterId, request.params.gearSetId)).check(request);
 				return this._jsonResponse(reply, response);
 			}
 		);
