@@ -20,7 +20,11 @@ class EquipmentService extends Service {
 		if (this._hasFailed(validationGameSystemIdResponse))
 			return validationGameSystemIdResponse;
 
-		const respositoryResponse = await this._repositoryEquipment.search(correlationId, gameSystemId, search);
+		const validationSearchResponse = this._serviceValidation.check(correlationId, this._serviceValidation.equipmentSearchSchema, search, null, 'equipment');
+		if (this._hasFailed(validationSearchResponse))
+			return validationSearchResponse;
+
+		const respositoryResponse = await this._repositoryEquipment.search(correlationId, gameSystemId, validationSearchResponse.results);
 		return respositoryResponse;
 	}
 }

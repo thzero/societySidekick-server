@@ -18,6 +18,16 @@ class CleanupRoute extends BaseRoute {
 
 	_initializeRoutes(router) {
 		router.get(this._join('/cleanup'),
+			{
+				// Maintenance: rewrites whole collections, so admins only.
+				preHandler: router.auth([
+					router.authenticationDefault,
+					router.authorizationDefault
+				],
+				{
+					roles: [ 'admin' ]
+				}),
+			},
 			// eslint-disable-next-line
 			async (request, reply) => {
 				const response = (await router[Constants.InjectorKeys.SERVICE_CLEANUP].cleanup(request.correlationId)).check(request);

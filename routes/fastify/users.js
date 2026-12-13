@@ -15,15 +15,14 @@ class UsersRoute extends BaseUsersRoute {
 					router.authenticationDefault,
 					router.authorizationDefault
 				], 
-				{ 
+				{
 					relation: 'and',
-					required: false,
 					roles: [ 'user' ]
 				}),
 			},
 			// eslint-disable-next-line
 			async (request, reply) => {
-				const response = (await router[LibraryConstants.InjectorKeys.SERVICE_USERS].fetchFavoritesByGamerId(request.correlationId, request.params.gamerId)).check(request);
+				const response = (await router[LibraryConstants.InjectorKeys.SERVICE_USERS].fetchFavoritesByGamerId(request.correlationId, request.user, request.params.gamerId)).check(request);
 				return this._jsonResponse(reply, response);
 			}
 		);

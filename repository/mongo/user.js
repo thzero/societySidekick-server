@@ -85,6 +85,9 @@ class UserMongoRepository extends BaseUserMongoRepository {
 		return this._externalUserProjection({
 			'createdTimestamp': 0,
 			'createdUserId': 0,
+			// Private: this projection is used for users looked up by others
+			// (favorites, gamer tag and gamer id listings).
+			'email': 0,
 			'external': 0,
 			'planId': 0,
 			'roles': 0,

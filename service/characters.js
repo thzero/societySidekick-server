@@ -355,22 +355,21 @@ class CharactersService extends Service {
 
 		const character = fetchRespositoryResponse.results;
 
-		const settingsGameSystem = user.settings.gameSystems.find(l => l.id === character.gameSystemId);
+		const settingsGameSystem = (user.settings && user.settings.gameSystems) ? user.settings.gameSystems.find(l => l.id === character.gameSystemId) : null;
 		if (!settingsGameSystem)
 			return this._error('CharactersService', 'loadInventory', null, null, null, null, correlationId);
 
-		const gearSet = settingsGameSystem.gearSets.find(l => l.id === gearSetId);
+		const gearSet = settingsGameSystem.gearSets ? settingsGameSystem.gearSets.find(l => l.id === gearSetId) : null;
 		if (!gearSet)
 			return this._error('CharactersService', 'loadInventory', null, null, null, null, correlationId);
 
-		const initialScenario = character.scenarios.find(l => l.order === 0);
+		const initialScenario = character.scenarios ? character.scenarios.find(l => l.order === 0) : null;
 		if (!initialScenario)
 			return this._error('CharactersService', 'loadInventory', null, null, null, null, correlationId);
 
-		character.inventory = gearSet.inventory.map(l => {
-			l.id = LibraryUtility.generateId();
-			l.boughtScenarioId = initialScenario.id;
-			return l
+		// Copies, so the gear set saved in the user's settings keeps its own ids.
+		character.inventory = (gearSet.inventory ?? []).map(l => {
+			return { ...l, id: LibraryUtility.generateId(), boughtScenarioId: initialScenario.id };
 		});
 
 		const calculateResponse = await this._calculate(correlationId, character.gameSystemId, character, user);

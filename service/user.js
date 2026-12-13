@@ -25,10 +25,14 @@ class UserService extends BaseUserService {
 		this._serviceGameSystemsUtility = this._injector.getService(Constants.InjectorKeys.SERVICE_GAMESYSTEMS_UTILITY);
 	}
 
-	async fetchFavoritesByGamerId(correlationId, requestedGamerId) {
+	async fetchFavoritesByGamerId(correlationId, requestingUser, requestedGamerId) {
 		const validationRequestedGamerIdResponse = this._serviceValidation.check(correlationId, this._serviceValidation.gamerIdSchema, requestedGamerId);
 		if (this._hasFailed(validationRequestedGamerIdResponse))
 			return validationRequestedGamerIdResponse;
+
+		// SECURITY: Favorites are private, so only their owner may read them.
+		if (!requestingUser || (requestingUser.id !== requestedGamerId))
+			return this._error('UserService', 'fetchFavoritesByGamerId', 'Not the owner.', null, null, null, correlationId);
 
 		const respositoryResponse = await this._repositoryUser.fetchByGamerId(correlationId, requestedGamerId, true);
 		if (this._hasFailed(respositoryResponse))

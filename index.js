@@ -15,6 +15,17 @@ import usageMetricsRepository from '@thzero/library_server_repository_mongo/usag
 import pinoLoggerService from '@thzero/library_server_logger_pino';
 
 class AppBootMain extends BootMain {
+	// The library hard-codes origin '*'. This applies config app.cors.origin
+	// (env CORS_ORIGIN): '*', one origin, or a comma separated list. Auth is a
+	// bearer header, never a cookie, so credentials are not needed.
+	_initCors(options) {
+		const origin = String(this._appConfig.get('cors.origin', '*') ?? '*').trim();
+		const origins = origin.split(',').map(l => l.trim()).filter(l => l);
+		options.origin = ((origins.length === 0) || origins.includes('*')) ? '*' : origins;
+		options.credentials = false;
+		return options;
+	}
+
 	_initRepositoriesUsageMetrics() {
 		return new usageMetricsRepository();
 	}
